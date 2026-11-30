@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Семестрове оцінювання | Вебтехнології (11 клас)</title>
+    <!-- Підключення Tailwind CSS для сучасного адаптивного дизайну -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Підключення бібліотеки html2pdf для генерації звіту у форматі PDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- Підключення Google Fonts (Inter та Fira Code для редактора коду) -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <!-- Іконки FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f1f5f9;
+            color: #0f172a;
+        }
+        code, pre, textarea.code-editor {
+            font-family: 'Fira Code', monospace;
+        }
+        /* Стилізація елементів Drag-and-Drop */
+        .draggable-item {
+            cursor: grab;
+            transition: transform 0.15s ease, box-shadow 0.15s ease;
+            user-select: none;
+        }
+        .draggable-item:active {
+            cursor: grabbing;
+            transform: scale(1.03);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        }
+        .drop-zone {
+            transition: background-color 0.2s ease, border-color 0.2s ease;
+        }
+        .drop-zone.drag-over {
+            background-color: #e0e7ff;
+            border-color: #4f46e5;
+        }
+        /* Плавні переходи між вкладками */
+        .task-card {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Стилі для друку / PDF */
+        @media print {
+            .no-print { display: none !important; }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Кастомне модальне вікно повідомлень (замість alert/confirm) -->
+    <div id="customModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-2xl border border-slate-100 transform transition-all">
+            <div class="flex items-center gap-3 mb-4">
+                <div id="modalIcon" class="w-10 h-10 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-lg">
+                    <i class="fas fa-info-circle"></i>
+                </div>
+                <h3 id="modalTitle" class="text-lg font-bold text-slate-800">Повідомлення</h3>
+            </div>
+            <p id="modalMessage" class="text-slate-600 text-sm leading-relaxed mb-6"></p>
+            <div id="modalActions" class="flex justify-end gap-3">
+                <button id="modalCancelBtn" class="px-4 py-2 rounded-xl text-slate-600 hover:bg-slate-100 font-medium text-sm transition hidden">Скасувати</button>
+                <button id="modalConfirmBtn" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm shadow-sm transition">Зрозуміло</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ЕКРАН 1: СТАРТОВА СТОРІНКА РЕЄСТРАЦІЇ УЧНЯ -->
+    <div id="startScreen" class="flex-1 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-xl border border-slate-200/80 max-w-2xl w-full p-6 sm:p-10">
+            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold mb-4">
+                <i class="fas fa-laptop-code"></i> Інформатика • 11 клас • Сімейна форма навчання
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-3 tracking-tight">
+                Семестрове оцінювання (І семестр)
+            </h1>
+            <p class="text-slate-600 text-sm sm:text-base mb-6 leading-relaxed">
+                Модуль: <strong>«Вебтехнології»</strong> (за матеріалами посібника Н. В. Речич). Робота містить теоретичні тести, інтерактивні симулятори, завдання з перетягуванням (Drag-and-Drop) та практикум з написання коду.
+            </p>
+
+            <!-- Інформаційна картка про структуру роботи -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6">
+                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/60">
+                    <div class="text-indigo-600 font-bold text-lg"><i class="far fa-clock mr-1"></i> 45 хв</div>
+                    <div class="text-xs text-slate-500 mt-0.5">Зворотний відлік часу</div>
+                </div>
+                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/60">
+                    <div class="text-emerald-600 font-bold text-lg"><i class="fas fa-tasks mr-1"></i> 8 завдань</div>
+                    <div class="text-xs text-slate-500 mt-0.5">60% практики та симуляцій</div>
+                </div>
+                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200/60">
+                    <div class="text-amber-600 font-bold text-lg"><i class="fas fa-award mr-1"></i> 12 балів</div>
+                    <div class="text-xs text-slate-500 mt-0.5">Автоматичний звіт у PDF</div>
+                </div>
+            </div>
+
+            <!-- Форма введення даних учня -->
+            <div class="space-y-4 mb-6">
+                <div>
+                    <label for="studentName" class="block text-sm font-semibold text-slate-700 mb-1.5">Прізвище та ім'я учня / учениці <span class="text-rose-500">*</span></label>
+                    <input type="text" id="studentName" placeholder="Наприклад: Коваленко Олександр" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition text-slate-800">
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label for="studentClass" class="block text-sm font-semibold text-slate-700 mb-1.5">Клас / Форма навчання</label>
+                        <input type="text" id="studentClass" value="11 клас (Сімейна форма)" class="w-full px-4 py-3 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 outline-none">
+                    </div>
+                    <div>
+                        <label for="schoolName" class="block text-sm font-semibold text-slate-700 mb-1.5">Заклад освіти (необов'язково)</label>
+                        <input type="text" id="schoolName" placeholder="Назва ліцею / школи" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none transition text-slate-800">
+                    </div>
+                </div>
+            </div>
+
+            <button onclick="startAssessment()" class="w-full py-3.5 px-6 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-base shadow-lg shadow-indigo-200 transition flex items-center justify-center gap-2">
+                <span>Розпочати контрольну роботу</span>
+                <i class="fas fa-arrow-right"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- ЕКРАН БЛОКУВАННЯ ПОВТОРНОГО ПРОХОДЖЕННЯ ТА ОДНОРАЗОВОГО РОЗБЛОКУВАННЯ -->
+    <div id="lockedScreen" class="hidden flex-1 flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-xl border border-slate-200/80 max-w-lg w-full p-6 sm:p-8 text-center">
+            <div class="w-16 h-16 rounded-2xl bg-rose-100 text-rose-600 flex items-center justify-center text-3xl mx-auto mb-4">
+                <i class="fas fa-lock"></i>
+            </div>
+            <h2 class="text-2xl font-extrabold text-slate-900 mb-2">Контрольну роботу вже пройдено</h2>
+            <p class="text-slate-600 text-sm mb-6 leading-relaxed">
+                Учень/учениця <strong id="lockedStudentName" class="text-slate-900">—</strong> вже завершив(ла) виконання цієї роботи. Повторне проходження обмежено.
+            </p>
+
+            <div class="flex flex-col sm:flex-row gap-3 justify-center mb-6">
+                <button onclick="viewSavedResult()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition flex items-center justify-center gap-2">
+                    <i class="fas fa-file-alt"></i> Переглянути свій PDF-звіт
+                </button>
+            </div>
+
+            <div id="unlockSection" class="border-t border-slate-200 pt-5 text-left">
+                <label for="unlockCodeInput" class="block text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                    Одноразове розблокування (код від вчителя):
+                </label>
+                <div class="flex gap-2">
+                    <input type="text" id="unlockCodeInput" placeholder="Введіть код розблокування" class="flex-1 px-3.5 py-2.5 rounded-xl border border-slate-300 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 outline-none text-sm font-mono uppercase">
+                    <button onclick="attemptUnlock()" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm transition">
+                        Розблокувати
+                    </button>
+                </div>
+                <p id="unlockHint" class="text-xs text-slate-400 mt-2">
+                    Увага: код діє лише один раз і дозволяє повторно пройти тестування.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ЕКРАН 2: РОБОЧА ЗОНА КОНТРОЛЬНОЇ РОБОТИ -->
+    <div id="examScreen" class="hidden flex-1 flex flex-col">
+        <!-- Верхня закріплена панель з таймером -->
+        <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+            <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center font-bold">
+                        <i class="fas fa-code"></i>
+                    </div>
+                    <div>
+                        <div class="text-sm font-bold text-slate-800" id="headerStudentName">Учень</div>
+                        <div class="text-xs text-slate-500">Семестрове оцінювання • Вебтехнології</div>
+                    </div>
+                </div>
+
+                <!-- Таймер зворотного відліку -->
+                <div id="timerBox" class="flex items-center gap-2.5 px-4 py-2 rounded-xl bg-slate-900 text-white font-mono text-base sm:text-lg font-bold shadow-inner">
+                    <i class="fas fa-hourglass-half text-amber-400 animate-pulse"></i>
+                    <span id="timerDisplay">45:00</span>
+                </div>
+
+                <button onclick="confirmFinish()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition flex items-center gap-2">
+                    <i class="fas fa-check-circle"></i>
+                    <span>Завершити роботу</span>
+                </button>
+            </div>
+
+            <!-- Навігаційна панель завдань -->
+            <div class="bg-slate-50 border-t border-slate-200/80 overflow-x-auto">
+                <div class="max-w-6xl mx-auto px-4 py-2 flex items-center gap-2" id="taskNavButtons">
+                    <!-- Генерується динамічно через JS -->
+                </div>
+            </div>
+        </header>
+
+        <!-- Контейнер активного завдання -->
+        <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6 sm:py-8">
+            
+            <!-- ЗАВДАННЯ 1: ТЕОРІЯ (Тренди, види сайтів, структура, інструменти) - 1.5 бала -->
+            <div id="task-1" class="task-card bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-700 text-xs font-bold uppercase tracking-wider">Теоретичний блок • Завдання 1 з 8</span>
+                        <h2 class="text-xl font-bold text-slate-900 mt-1.5">Основи вебдизайну та проєктування сайтів</h2>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">Макс. 1.5 бала (3 × 0.5)</span>
+                </div>
+
+                <div class="space-y-6">
+                    <!-- Питання 1.1 -->
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+                        <p class="font-semibold text-slate-800 mb-3">1.1. Який тип вебсайту має просту структуру (до 10 сторінок), нетривалий термін існування і створюється для рекламної кампанії певного товару чи послуги?</p>
+                        <div class="space-y-2">
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-indigo-400 transition">
+                                <input type="radio" name="q1_1" value="portal" onchange="saveStateToStorage()" class="w-4 h-4 text-indigo-600">
+                                <span class="text-sm text-slate-700">Інформаційний вебпортал</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-indigo-400 transition">
+                                <input type="radio" name="q1_1" value="promo" onchange="saveStateToStorage()" class="w-4 h-4 text-indigo-600">
+                                <span class="text-sm text-slate-700">Промо-сайт</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-indigo-400 transition">
+                                <input type="radio" name="q1_1" value="forum" onchange="saveStateToStorage()" class="w-4 h-4 text-indigo-600">
+                                <span class="text-sm text-slate-700">Спеціалізований вебфорум</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Питання 1.2 -->
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+                        <p class="font-semibold text-slate-800 mb-3">1.2. Згідно з дослідженнями ергономіки мобільного дизайну (Джош Кларк, «Проєктування для дотику»), де доцільно розміщувати навігаційне меню («гамбургер») на смартфонах?</p>
+                        <div class="space-y-2">
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-indigo-400 transition">
+                                <input type="radio" name="q1_2" value="top_left" onchange="saveStateToStorage()" class="w-4 h-4 text-indigo-600">
+                                <span class="text-sm text-slate-700">У верхньому лівому куті екрана</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-indigo-400 transition">
+                                <input type="radio" name="q1_2" value="bottom" onchange="saveStateToStorage()" class="w-4 h-4 text-indigo-600">
+                                <span class="text-sm text-slate-700">У нижній частині екрана (в зоні досяжності великого пальця)</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-indigo-400 transition">
+                                <input type="radio" name="q1_2" value="center" onchange="saveStateToStorage()" class="w-4 h-4 text-indigo-600">
+                                <span class="text-sm text-slate-700">По центру робочої області сторінки</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Питання 1.3 -->
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+                        <p class="font-semibold text-slate-800 mb-3">1.3. Який тип інформаційної структури сайту передбачає послідовний перехід від однієї сторінки до іншої (крок за кроком), що ідеально підходить для онлайн-курсів та презентацій?</p>
+                        <div class="space-y-2">
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-indigo-400 transition">
+                                <input type="radio" name="q1_3" value="linear" onchange="saveStateToStorage()" class="w-4 h-4 text-indigo-600">
+                                <span class="text-sm text-slate-700">Лінійна структура</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-indigo-400 transition">
+                                <input type="radio" name="q1_3" value="tree" onchange="saveStateToStorage()" class="w-4 h-4 text-indigo-600">
+                                <span class="text-sm text-slate-700">Ієрархічна (деревоподібна) структура</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-indigo-400 transition">
+                                <input type="radio" name="q1_3" value="web" onchange="saveStateToStorage()" class="w-4 h-4 text-indigo-600">
+                                <span class="text-sm text-slate-700">Довільна (павутинна) структура</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ЗАВДАННЯ 2: ТЕОРІЯ (Графіка, мультимедіа, авторське право, вебскрипти) - 1.5 бала -->
+            <div id="task-2" class="task-card hidden bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="px-2.5 py-1 rounded-lg bg-blue-100 text-blue-700 text-xs font-bold uppercase tracking-wider">Теоретичний блок • Завдання 2 з 8</span>
+                        <h2 class="text-xl font-bold text-slate-900 mt-1.5">Вебграфіка, мультимедіа, авторське право та DOM</h2>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">Макс. 1.5 бала (3 × 0.5)</span>
+                </div>
+
+                <div class="space-y-6">
+                    <!-- Питання 2.1 -->
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+                        <p class="font-semibold text-slate-800 mb-3">2.1. Який графічний формат є векторним, описується мовою розмітки XML і масштабується без втрати якості на екранах будь-якої роздільної здатності?</p>
+                        <div class="space-y-2">
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-indigo-400 transition">
+                                <input type="radio" name="q2_1" value="jpeg" onchange="saveStateToStorage()" class="w-4 h-4 text-indigo-600">
+                                <span class="text-sm text-slate-700">JPEG (.jpg)</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-indigo-400 transition">
+                                <input type="radio" name="q2_1" value="svg" onchange="saveStateToStorage()" class="w-4 h-4 text-indigo-600">
+                                <span class="text-sm text-slate-700">SVG (.svg)</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-indigo-400 transition">
+                                <input type="radio" name="q2_1" value="png" onchange="saveStateToStorage()" class="w-4 h-4 text-indigo-600">
+                                <span class="text-sm text-slate-700">PNG (.png)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Питання 2.2 -->
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+                        <p class="font-semibold text-slate-800 mb-3">2.2. Яка ліцензія дозволяє вільно використовувати, змінювати та поширювати медіаконтент на власному сайті за умови обов'язкового зазначення імені автора (Attribution)?</p>
+                        <div class="space-y-2">
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-indigo-400 transition">
+                                <input type="radio" name="q2_2" value="cc_by" onchange="saveStateToStorage()" class="w-4 h-4 text-indigo-600">
+                                <span class="text-sm text-slate-700">Creative Commons CC BY</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-indigo-400 transition">
+                                <input type="radio" name="q2_2" value="all_rights" onchange="saveStateToStorage()" class="w-4 h-4 text-indigo-600">
+                                <span class="text-sm text-slate-700">All Rights Reserved (Усі права захищено)</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-indigo-400 transition">
+                                <input type="radio" name="q2_2" value="cc_nd" onchange="saveStateToStorage()" class="w-4 h-4 text-indigo-600">
+                                <span class="text-sm text-slate-700">Creative Commons CC BY-ND (Без похідних творів)</span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Питання 2.3 -->
+                    <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/70">
+                        <p class="font-semibold text-slate-800 mb-3">2.3. Що таке DOM (Document Object Model) у вебтехнологіях?</p>
+                        <div class="space-y-2">
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-indigo-400 transition">
+                                <input type="radio" name="q2_3" value="server" onchange="saveStateToStorage()" class="w-4 h-4 text-indigo-600">
+                                <span class="text-sm text-slate-700">Протокол передачі гіпертексту між сервером і браузером</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-indigo-400 transition">
+                                <input type="radio" name="q2_3" value="dom_tree" onchange="saveStateToStorage()" class="w-4 h-4 text-indigo-600">
+                                <span class="text-sm text-slate-700">Об'єктна модель документа — деревоподібне подання HTML-елементів, яким може керувати JavaScript</span>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl bg-white border border-slate-200 cursor-pointer hover:border-indigo-400 transition">
+                                <input type="radio" name="q2_3" value="css_grid" onchange="saveStateToStorage()" class="w-4 h-4 text-indigo-600">
+                                <span class="text-sm text-slate-700">Модуль каскадних таблиць стилів для побудови сіток</span>
+                            </label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ЗАВДАННЯ 3: ПРАКТИКА DRAG-AND-DROP (Семантична структура HTML5) - 1.5 бала -->
+            <div id="task-3" class="task-card hidden bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-xs font-bold uppercase tracking-wider">Практика • Drag-and-Drop • Завдання 3 з 8</span>
+                        <h2 class="text-xl font-bold text-slate-900 mt-1.5">Конструктор семантичного каркаса HTML5</h2>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">Макс. 1.5 бала</span>
+                </div>
+
+                <p class="text-sm text-slate-600 mb-5">
+                    Перетягніть (або натисніть, щоб вибрати і вставити) семантичні теги HTML5 у відповідні функціональні зони макета вебсторінки.
+                </p>
+
+                <!-- Банк перетягуваних тегів -->
+                <div class="p-4 rounded-2xl bg-slate-100 border border-slate-200 mb-6">
+                    <div class="text-xs font-bold text-slate-500 uppercase mb-2.5">Доступні теги HTML5 (перетягніть у макет нижче):</div>
+                    <div id="tagBank" class="flex flex-wrap gap-2.5 min-h-[44px]">
+                        <div draggable="true" data-tag="header" class="draggable-item px-4 py-2 rounded-xl bg-indigo-600 text-white font-mono text-sm font-semibold shadow-sm">&lt;header&gt;</div>
+                        <div draggable="true" data-tag="nav" class="draggable-item px-4 py-2 rounded-xl bg-indigo-600 text-white font-mono text-sm font-semibold shadow-sm">&lt;nav&gt;</div>
+                        <div draggable="true" data-tag="main" class="draggable-item px-4 py-2 rounded-xl bg-indigo-600 text-white font-mono text-sm font-semibold shadow-sm">&lt;main&gt;</div>
+                        <div draggable="true" data-tag="aside" class="draggable-item px-4 py-2 rounded-xl bg-indigo-600 text-white font-mono text-sm font-semibold shadow-sm">&lt;aside&gt;</div>
+                        <div draggable="true" data-tag="footer" class="draggable-item px-4 py-2 rounded-xl bg-indigo-600 text-white font-mono text-sm font-semibold shadow-sm">&lt;footer&gt;</div>
+                    </div>
+                </div>
+
+                <!-- Візуальний макет сторінки (Drop Zones) -->
+                <div class="border-2 border-slate-300 rounded-2xl p-4 bg-slate-50 space-y-3 max-w-2xl mx-auto">
+                    <!-- Зона 1: Header -->
+                    <div class="drop-zone p-3 rounded-xl border-2 border-dashed border-slate-300 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2" data-expected="header">
+                        <span class="text-xs text-slate-500 font-medium">1. «Шапка» сайту (логотип, заголовок)</span>
+                        <div class="slot min-w-[130px] h-10 rounded-lg bg-slate-100 flex items-center justify-center text-xs text-slate-400 font-mono">Перетягніть тег</div>
+                    </div>
+                    <!-- Зона 2: Nav -->
+                    <div class="drop-zone p-3 rounded-xl border-2 border-dashed border-slate-300 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2" data-expected="nav">
+                        <span class="text-xs text-slate-500 font-medium">2. Панель навігації (головне меню)</span>
+                        <div class="slot min-w-[130px] h-10 rounded-lg bg-slate-100 flex items-center justify-center text-xs text-slate-400 font-mono">Перетягніть тег</div>
+                    </div>
+                    <!-- Зона 3 + 4: Main & Aside -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div class="sm:col-span-2 drop-zone p-4 rounded-xl border-2 border-dashed border-slate-300 bg-white flex flex-col justify-between gap-3" data-expected="main">
+                            <span class="text-xs text-slate-500 font-medium">3. Основний унікальний контент сторінки</span>
+                            <div class="slot w-full h-12 rounded-lg bg-slate-100 flex items-center justify-center text-xs text-slate-400 font-mono">Перетягніть тег</div>
+                        </div>
+                        <div class="drop-zone p-4 rounded-xl border-2 border-dashed border-slate-300 bg-white flex flex-col justify-between gap-3" data-expected="aside">
+                            <span class="text-xs text-slate-500 font-medium">4. Бічна панель (віджети, фільтри)</span>
+                            <div class="slot w-full h-12 rounded-lg bg-slate-100 flex items-center justify-center text-xs text-slate-400 font-mono">Перетягніть тег</div>
+                        </div>
+                    </div>
+                    <!-- Зона 5: Footer -->
+                    <div class="drop-zone p-3 rounded-xl border-2 border-dashed border-slate-300 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-2" data-expected="footer">
+                        <span class="text-xs text-slate-500 font-medium">5. «Підвал» сайту (контакти, копірайт)</span>
+                        <div class="slot min-w-[130px] h-10 rounded-lg bg-slate-100 flex items-center justify-center text-xs text-slate-400 font-mono">Перетягніть тег</div>
+                    </div>
+                </div>
+                <div class="mt-4 flex justify-end">
+                    <button onclick="resetTask3()" class="text-xs text-slate-500 hover:text-indigo-600 underline"><i class="fas fa-undo mr-1"></i>Скинути розташування</button>
+                </div>
+            </div>
+
+            <!-- ЗАВДАННЯ 4: СИМУЛЯЦІЯ БЛОКОВОЇ МОДЕЛІ CSS (Box Model) - 1.5 бала -->
+            <div id="task-4" class="task-card hidden bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-xs font-bold uppercase tracking-wider">Інтерактивна симуляція • Завдання 4 з 8</span>
+                        <h2 class="text-xl font-bold text-slate-900 mt-1.5">Симулятор блокової моделі CSS (Box Model)</h2>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">Макс. 1.5 бала</span>
+                </div>
+
+                <div class="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-6 text-sm text-amber-900">
+                    <strong>Технічне завдання:</strong> Налаштуйте CSS-властивості картки так, щоб її внутрішній відступ (<code>padding</code>) становив <strong>24px</strong>, зовнішній відступ (<code>margin</code>) — <strong>16px</strong>, товщина рамки (<code>border-width</code>) — <strong>4px</strong>, а заокруглення кутів (<code>border-radius</code>) — <strong>16px</strong>. Спостерігайте за змінами в реальному часі!
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+                    <!-- Панель повзунків -->
+                    <div class="space-y-4 bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                        <div>
+                            <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                                <span>padding (внутрішній відступ):</span>
+                                <span id="valPadding" class="text-indigo-600 font-mono">8px</span>
+                            </div>
+                            <input type="range" id="simPadding" min="0" max="40" step="4" value="8" oninput="updateBoxSim()" class="w-full accent-indigo-600">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                                <span>margin (зовнішній відступ):</span>
+                                <span id="valMargin" class="text-indigo-600 font-mono">8px</span>
+                            </div>
+                            <input type="range" id="simMargin" min="0" max="40" step="4" value="8" oninput="updateBoxSim()" class="w-full accent-indigo-600">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                                <span>border-width (товщина рамки):</span>
+                                <span id="valBorder" class="text-indigo-600 font-mono">1px</span>
+                            </div>
+                            <input type="range" id="simBorder" min="0" max="10" step="1" value="1" oninput="updateBoxSim()" class="w-full accent-indigo-600">
+                        </div>
+                        <div>
+                            <div class="flex justify-between text-xs font-bold text-slate-700 mb-1">
+                                <span>border-radius (заокруглення):</span>
+                                <span id="valRadius" class="text-indigo-600 font-mono">4px</span>
+                            </div>
+                            <input type="range" id="simRadius" min="0" max="32" step="4" value="4" oninput="updateBoxSim()" class="w-full accent-indigo-600">
+                        </div>
+                    </div>
+
+                    <!-- Візуальне вікно симуляції -->
+                    <div class="bg-slate-800 rounded-2xl p-6 flex flex-col items-center justify-center min-h-[260px]">
+                        <div class="bg-amber-200/30 border border-dashed border-amber-400 rounded-xl transition-all" id="simMarginBox">
+                            <div id="simTargetBox" class="bg-indigo-600 text-white border-emerald-400 transition-all shadow-lg" style="padding: 8px; margin: 8px; border-width: 1px; border-style: solid; border-radius: 4px;">
+                                <div class="bg-indigo-500/50 border border-dashed border-indigo-200 p-3 text-center">
+                                    <div class="font-bold text-sm">Контент блоку</div>
+                                    <div id="simTotalWidth" class="text-xs text-indigo-100 font-mono mt-1">Загальна висота/відступи оновлено</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mt-4 text-xs text-slate-400 flex gap-4">
+                            <span><span class="inline-block w-2.5 h-2.5 bg-amber-300 mr-1"></span>Margin</span>
+                            <span><span class="inline-block w-2.5 h-2.5 bg-emerald-400 mr-1"></span>Border</span>
+                            <span><span class="inline-block w-2.5 h-2.5 bg-indigo-600 mr-1"></span>Padding</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ЗАВДАННЯ 5: СИМУЛЯТОР АДАПТИВНОЇ ВЕРСТКИ (Flexbox) - 1.5 бала -->
+            <div id="task-5" class="task-card hidden bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-xs font-bold uppercase tracking-wider">Інтерактивна симуляція • Завдання 5 з 8</span>
+                        <h2 class="text-xl font-bold text-slate-900 mt-1.5">Симулятор адаптивного вирівнювання CSS Flexbox</h2>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">Макс. 1.5 бала</span>
+                </div>
+
+                <p class="text-sm text-slate-600 mb-4">
+                    Ви розробляєте адаптивну панель навігації. Оберіть правильні значення властивостей Flexbox, щоб:
+                    <br>1) Елементи рівномірно розподілилися по горизонталі з крайніми елементами біля країв (<code>space-between</code>);
+                    <br>2) Елементи вирівнялися по вертикальному центру контейнера (<code>center</code>);
+                    <br>3) На вузьких екранах елементи переносилися на новий рядок (<code>wrap</code>).
+                </p>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">justify-content:</label>
+                        <select id="flexJustify" onchange="updateFlexSim()" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-sm font-mono">
+                            <option value="flex-start">flex-start</option>
+                            <option value="center">center</option>
+                            <option value="space-between">space-between</option>
+                            <option value="flex-end">flex-end</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">align-items:</label>
+                        <select id="flexAlign" onchange="updateFlexSim()" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-sm font-mono">
+                            <option value="flex-start">flex-start</option>
+                            <option value="center">center</option>
+                            <option value="flex-end">flex-end</option>
+                            <option value="stretch">stretch</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">flex-wrap:</label>
+                        <select id="flexWrap" onchange="updateFlexSim()" class="w-full p-2.5 rounded-xl border border-slate-300 bg-white text-sm font-mono">
+                            <option value="nowrap">nowrap</option>
+                            <option value="wrap">wrap</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Контейнер попереднього перегляду Flexbox -->
+                <div class="bg-slate-900 p-4 rounded-2xl">
+                    <div class="text-xs text-slate-400 font-mono mb-2">.navbar-container { display: flex; }</div>
+                    <div id="flexPreview" class="bg-slate-800 border border-slate-700 rounded-xl p-4 h-36 flex gap-2 transition-all" style="justify-content: flex-start; align-items: flex-start; flex-wrap: nowrap;">
+                        <div class="px-4 py-2 bg-indigo-500 text-white rounded-lg font-semibold text-sm h-10 flex items-center">Логотип</div>
+                        <div class="px-4 py-2 bg-sky-500 text-white rounded-lg font-semibold text-sm h-14 flex items-center">Каталог</div>
+                        <div class="px-4 py-2 bg-emerald-500 text-white rounded-lg font-semibold text-sm h-9 flex items-center">Про нас</div>
+                        <div class="px-4 py-2 bg-amber-500 text-white rounded-lg font-semibold text-sm h-12 flex items-center">Контакти</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ЗАВДАННЯ 6: ПРАКТИКА DRAG-AND-DROP (Кросбраузерність та вебграфіка/мультимедіа) - 1.5 бала -->
+            <div id="task-6" class="task-card hidden bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-xs font-bold uppercase tracking-wider">Практика • Drag-and-Drop • Завдання 6 з 8</span>
+                        <h2 class="text-xl font-bold text-slate-900 mt-1.5">Сортування інструментів оптимізації та мультимедіа</h2>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">Макс. 1.5 бала</span>
+                </div>
+
+                <p class="text-sm text-slate-600 mb-5">
+                    Розподіліть наведені інструменти та теги за двома категоріями: <strong>«Кросбраузерна оптимізація CSS»</strong> та <strong>«Мультимедіа HTML5»</strong>.
+                </p>
+
+                <!-- Банк карток -->
+                <div id="mediaBank" class="flex flex-wrap gap-2.5 p-4 rounded-2xl bg-slate-100 border border-slate-200 mb-6 min-h-[56px]">
+                    <div draggable="true" data-cat="css" class="media-drag draggable-item px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs font-mono font-semibold shadow-sm">-webkit- / -moz- префікси</div>
+                    <div draggable="true" data-cat="media" class="media-drag draggable-item px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs font-mono font-semibold shadow-sm">&lt;video controls poster="..."&gt;</div>
+                    <div draggable="true" data-cat="css" class="media-drag draggable-item px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs font-mono font-semibold shadow-sm">Normalize.css / Reset.css</div>
+                    <div draggable="true" data-cat="media" class="media-drag draggable-item px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs font-mono font-semibold shadow-sm">&lt;audio preload="auto"&gt;</div>
+                    <div draggable="true" data-cat="css" class="media-drag draggable-item px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs font-mono font-semibold shadow-sm">Сервіс Can I Use</div>
+                    <div draggable="true" data-cat="media" class="media-drag draggable-item px-3.5 py-2 rounded-xl bg-white border border-slate-300 text-slate-800 text-xs font-mono font-semibold shadow-sm">&lt;source src="movie.mp4"&gt;</div>
+                </div>
+
+                <!-- Дві колонки для скидання -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="cat-drop-zone p-4 rounded-2xl border-2 border-dashed border-indigo-300 bg-indigo-50/40 min-h-[160px]" data-category="css">
+                        <h3 class="font-bold text-indigo-900 text-sm mb-3 flex items-center gap-2">
+                            <i class="fas fa-globe"></i> Кросбраузерна оптимізація CSS
+                        </h3>
+                        <div class="cat-items flex flex-wrap gap-2"></div>
+                    </div>
+
+                    <div class="cat-drop-zone p-4 rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/40 min-h-[160px]" data-category="media">
+                        <h3 class="font-bold text-emerald-900 text-sm mb-3 flex items-center gap-2">
+                            <i class="fas fa-film"></i> Мультимедіа HTML5
+                        </h3>
+                        <div class="cat-items flex flex-wrap gap-2"></div>
+                    </div>
+                </div>
+                <div class="mt-3 flex justify-end">
+                    <button onclick="resetTask6()" class="text-xs text-slate-500 hover:text-indigo-600 underline"><i class="fas fa-undo mr-1"></i>Повернути картки назад</button>
+                </div>
+            </div>
+
+            <!-- ЗАВДАННЯ 7: ПРАКТИКА КОДУВАННЯ (Live HTML/CSS/JS редактор) - 1.5 бала -->
+            <div id="task-7" class="task-card hidden bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-xs font-bold uppercase tracking-wider">Практикум з кодування • Завдання 7 з 8</span>
+                        <h2 class="text-xl font-bold text-slate-900 mt-1.5">Жива верстка та інтерактивність (HTML + CSS + JS)</h2>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">Макс. 1.5 бала</span>
+                </div>
+
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 mb-5 text-sm text-slate-700">
+                    <strong>Завдання:</strong> Допишіть у редакторі коду нижче:
+                    <ul class="list-disc list-inside mt-1.5 space-y-1 text-xs sm:text-sm">
+                        <li>Заголовок <code>&lt;h1&gt;</code> з текстом <strong>Мій вебпроєкт</strong>;</li>
+                        <li>Кнопку <code>&lt;button&gt;</code> з атрибутом <code>onclick="sayHello()"</code> та текстом <strong>Привітатись</strong>;</li>
+                        <li>Гіперпосилання <code>&lt;a&gt;</code> з атрибутом <code>href="https://mon.gov.ua"</code>.</li>
+                    </ul>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div>
+                        <div class="flex items-center justify-between bg-slate-800 text-slate-300 px-4 py-2 rounded-t-xl text-xs font-mono">
+                            <span>index.html</span>
+                            <button onclick="runLiveCode()" class="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-sans font-semibold transition">
+                                <i class="fas fa-play mr-1"></i> Запустити код
+                            </button>
+                        </div>
+                        <textarea id="codeEditorInput" rows="11" class="code-editor w-full p-4 bg-slate-900 text-emerald-300 text-xs sm:text-sm rounded-b-xl outline-none border border-slate-700 leading-relaxed" oninput="runLiveCode()">
+<div style="font-family: sans-serif; padding: 16px;">
+  <!-- 1. Додайте нижче тег h1 з текстом "Мій вебпроєкт" -->
+  
+
+  <!-- 2. Додайте кнопку з onclick="sayHello()" -->
+  
+
+  <!-- 3. Додайте посилання з href="https://mon.gov.ua" -->
+  
+</div>
+
+<script>
+  function sayHello() {
+    document.body.style.backgroundColor = '#e0e7ff';
+  }
+</script></textarea>
+                    </div>
+                    <div class="flex flex-col">
+                        <div class="bg-slate-200 text-slate-700 px-4 py-2 rounded-t-xl text-xs font-semibold flex items-center gap-2">
+                            <span class="w-2.5 h-2.5 rounded-full bg-rose-400"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-amber-400"></span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-400"></span>
+                            <span class="ml-1">Попередній перегляд у браузері</span>
+                        </div>
+                        <iframe id="livePreviewFrame" class="w-full flex-1 min-h-[240px] bg-white border border-slate-300 rounded-b-xl"></iframe>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ЗАВДАННЯ 8: ПРАКТИКА ВАЛІДАЦІЇ ФОРМ HTML5 - 1.5 бала -->
+            <div id="task-8" class="task-card hidden bg-white rounded-3xl shadow-sm border border-slate-200 p-6 sm:p-8">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-4 border-b border-slate-100">
+                    <div>
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 text-xs font-bold uppercase tracking-wider">Практика • Валідація форм • Завдання 8 з 8</span>
+                        <h2 class="text-xl font-bold text-slate-900 mt-1.5">Налаштування валідації HTML5-форми реєстрації</h2>
+                    </div>
+                    <span class="px-3 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-semibold">Макс. 1.5 бала</span>
+                </div>
+
+                <p class="text-sm text-slate-600 mb-5">
+                    Оберіть правильні HTML5-атрибути та типи полів (<code>&lt;input&gt;</code>) у коді форми, щоб браузер автоматично перевіряв коректність даних без написання складного JavaScript-коду:
+                </p>
+
+                <div class="bg-slate-900 text-slate-200 p-5 rounded-2xl font-mono text-xs sm:text-sm space-y-4 leading-loose overflow-x-auto">
+                    <div>&lt;form id="registerForm"&gt;</div>
+                    
+                    <!-- Поле 1: Email -->
+                    <div class="pl-4">
+                        &lt;label&gt;Електронна пошта:&lt;/label&gt;<br>
+                        &lt;input type="
+                        <select id="valAttr1" onchange="saveStateToStorage()" class="bg-slate-800 text-amber-300 border border-slate-600 rounded px-2 py-0.5 outline-none">
+                            <option value="text">text</option>
+                            <option value="email">email</option>
+                            <option value="number">number</option>
+                        </select>
+                        " 
+                        <select id="valAttr2" onchange="saveStateToStorage()" class="bg-slate-800 text-emerald-300 border border-slate-600 rounded px-2 py-0.5 outline-none">
+                            <option value="">-- обов'язковість --</option>
+                            <option value="required">required</option>
+                            <option value="readonly">readonly</option>
+                            <option value="disabled">disabled</option>
+                        </select>
+                        &gt;
+                    </div>
+
+                    <!-- Поле 2: Вік учня -->
+                    <div class="pl-4">
+                        &lt;label&gt;Вік учня (від 14 до 18 років):&lt;/label&gt;<br>
+                        &lt;input type="number" 
+                        <select id="valAttr3" onchange="saveStateToStorage()" class="bg-slate-800 text-sky-300 border border-slate-600 rounded px-2 py-0.5 outline-none">
+                            <option value="">-- обмеження діапазону --</option>
+                            <option value="min_max">min="14" max="18"</option>
+                            <option value="len">minlength="14" maxlength="18"</option>
+                            <option value="step">step="14"</option>
+                        </select>
+                        required&gt;
+                    </div>
+
+                    <!-- Поле 3: Телефон за шаблоном -->
+                    <div class="pl-4">
+                        &lt;label&gt;Код доступу (рівно 4 цифри):&lt;/label&gt;<br>
+                        &lt;input type="text" 
+                        <select id="valAttr4" onchange="saveStateToStorage()" class="bg-slate-800 text-pink-300 border border-slate-600 rounded px-2 py-0.5 outline-none">
+                            <option value="">-- регулярний вираз --</option>
+                            <option value="pattern">pattern="[0-9]{4}"</option>
+                            <option value="placeholder">placeholder="[0-9]{4}"</option>
+                            <option value="value">value="[0-9]{4}"</option>
+                        </select>
+                        required&gt;
+                    </div>
+
+                    <div>&lt;/form&gt;</div>
+                </div>
+            </div>
+
+            <!-- Нижня навігація між завданнями -->
+            <div class="mt-6 flex items-center justify-between">
+                <button id="prevTaskBtn" onclick="changeTask(-1)" class="px-5 py-2.5 rounded-xl bg-white border border-slate-300 text-slate-700 font-semibold text-sm hover:bg-slate-50 transition disabled:opacity-40">
+                    <i class="fas fa-arrow-left mr-1.5"></i> Попереднє
+                </button>
+                <span id="taskCounterLabel" class="text-xs font-semibold text-slate-500">Завдання 1 з 8</span>
+                <button id="nextTaskBtn" onclick="changeTask(1)" class="px-5 py-2.5 rounded-xl bg-indigo-600 text-white font-semibold text-sm hover:bg-indigo-700 transition">
+                    Наступне <i class="fas fa-arrow-right ml-1.5"></i>
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- ЕКРАН 3: РЕЗУЛЬТАТИ ТА ЕКСПОРТ У PDF -->
+    <div id="resultScreen" class="hidden flex-1 py-8 px-4">
+        <div class="max-w-3xl mx-auto">
+            <!-- Панель дій над документом -->
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-6 no-print">
+                <div class="text-sm text-slate-600 font-medium">
+                    <i class="fas fa-check-circle text-emerald-600 mr-1"></i> Роботу завершено! Збережіть звіт у форматі PDF для передачі вчителю.
+                </div>
+                <div class="flex flex-wrap gap-2">
+                    <button onclick="showUnlockFromResult()" id="resultUnlockBtn" class="px-4 py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold text-sm transition flex items-center gap-2">
+                        <i class="fas fa-key"></i>
+                        <span>Ввести код розблокування</span>
+                    </button>
+                    <button onclick="downloadResultPDF()" class="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-lg shadow-indigo-200 transition flex items-center gap-2">
+                        <i class="fas fa-file-pdf text-lg"></i>
+                        <span>Завантажити результат у PDF</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- КОНТЕЙНЕР ДЛЯ ГЕНЕРАЦІЇ PDF-ДОКУМЕНТА -->
+            <div id="pdfReportContent" class="bg-white rounded-3xl shadow-md border border-slate-200 p-6 sm:p-10">
+                <!-- Шапка протоколу -->
+                <div class="border-b-2 border-slate-800 pb-5 mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div>
+                        <div class="text-xs font-bold uppercase tracking-widest text-indigo-600">Протокол семестрового оцінювання</div>
+                        <h1 class="text-2xl font-extrabold text-slate-900 mt-1">Інформатика • Модуль «Вебтехнології»</h1>
+                        <p class="text-xs text-slate-500 mt-0.5">І семестр • 11 клас (сімейна форма навчання)</p>
+                    </div>
+                    <div class="bg-slate-900 text-white px-5 py-3 rounded-2xl text-center">
+                        <div class="text-xs uppercase tracking-wider text-slate-400">Оцінка (12-бальна)</div>
+                        <div id="resFinalGrade" class="text-3xl font-extrabold text-emerald-400">0 / 12</div>
+                    </div>
+                </div>
+
+                <!-- Метадані проходження роботи -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 bg-slate-50 p-5 rounded-2xl border border-slate-200 mb-6 text-sm">
+                    <div>
+                        <span class="text-slate-500 block text-xs">Учень / Учениця:</span>
+                        <strong id="resStudentName" class="text-slate-900 text-base">—</strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-500 block text-xs">Клас / Заклад освіти:</span>
+                        <strong id="resStudentMeta" class="text-slate-800">—</strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-500 block text-xs">Дата виконання:</span>
+                        <strong id="resDate" class="text-slate-800">—</strong>
+                    </div>
+                    <div>
+                        <span class="text-slate-500 block text-xs">Час початку та закінчення:</span>
+                        <strong id="resTimeRange" class="text-slate-800 font-mono">—</strong>
+                    </div>
+                </div>
+
+                <!-- Деталізація балів за кожним завданням -->
+                <h3 class="font-bold text-slate-800 text-base mb-3">Деталізація результатів виконання завдань:</h3>
+                <div class="overflow-hidden rounded-2xl border border-slate-200 mb-6">
+                    <table class="w-full text-left border-collapse text-sm">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                <th class="py-3 px-4 font-semibold">№</th>
+                                <th class="py-3 px-4 font-semibold">Тема та тип завдання</th>
+                                <th class="py-3 px-4 font-semibold text-right">Набрано балів</th>
+                            </tr>
+                        </thead>
+                        <tbody id="resBreakdownBody" class="divide-y divide-slate-200">
+                            <!-- Заповнюється динамічно -->
+                        </tbody>
+                        <tfoot>
+                            <tr class="bg-slate-50 font-bold text-slate-900">
+                                <td colspan="2" class="py-3 px-4 text-right">Загальна кількість балів:</td>
+                                <td id="resTotalRaw" class="py-3 px-4 text-right text-indigo-700">0.0 / 12.0</td>
+                            </tr>
+                        </tfoot>
+                    </table>
+                </div>
+
+                <!-- Підпис та верифікаційний код -->
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-slate-200 text-xs text-slate-500">
+                    <div>
+                        Рівень навчальних досягнень: <strong id="resLevelText" class="text-slate-800">—</strong>
+                    </div>
+                    <div class="font-mono" id="resVerificationCode">ID: WEB11-0000</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // ГЛОБАЛЬНИЙ СТАН КОНТРОЛЬНОЇ РОБОТИ ТА LOCALSTORAGE
+        // ==========================================
+        const STORAGE_KEY = 'webtech_11_semester_state_v1';
+        const TOTAL_TASKS = 8;
+        const EXAM_DURATION_SEC = 45 * 60; // 45 хвилин
+        let currentTask = 1;
+        let timeLeftSeconds = EXAM_DURATION_SEC;
+        let timerInterval = null;
+        let startTimeObj = null;
+        let endTimeObj = null;
+        let isFinished = false;
+        let unlockUsed = false; // Прапорець одноразового розблокування
+        let savedReportData = null;
+
+        const taskTitles = [
+            "1. Теорія: Вебдизайн",
+            "2. Теорія: Графіка і DOM",
+            "3. Практика: HTML5 Каркас",
+            "4. Симуляція: Box Model",
+            "5. Симуляція: Flexbox",
+            "6. Практика: Оптимізація",
+            "7. Практика: Live Код",
+            "8. Практика: Валідація"
+        ];
+
+        // ==========================================
+        // ФУНКЦІЯ ДЛЯ ВЧИТЕЛЯ (ВИКЛИКАЄТЬСЯ З КОНСОЛІ БРАУЗЕРА)
+        // Приклад у консолі: generateUnlockCode("Коваленко")
+        // ==========================================
+        window.generateUnlockCode = function(surnameOrFullName) {
+            if (!surnameOrFullName || typeof surnameOrFullName !== 'string') {
+                console.warn("Вкажіть прізвище учня! Приклад: generateUnlockCode('Коваленко')");
+                return null;
+            }
+            // Беремо перше слово (прізвище), переводимо у нижній регістр без зайвих пробілів
+            const normalized = surnameOrFullName.trim().split(/\s+/)[0].toLowerCase();
+            let hash = 0;
+            for (let i = 0; i < normalized.length; i++) {
+                hash = ((hash << 5) - hash) + normalized.charCodeAt(i);
+                hash |= 0;
+            }
+            const secretSalt = 7391;
+            const codeNum = (Math.abs(hash) ^ secretSalt) % 90000 + 10000;
+            const code = `WEB-${codeNum}`;
+            console.log(`%cКод одноразового розблокування для "${normalized}": ${code}`, "color: #4f46e5; font-weight: bold; font-size: 14px;");
+            return code;
+        };
+
+        // ==========================================
+        // ЗБЕРЕЖЕННЯ ТА ВІДНОВЛЕННЯ ДАНИХ У LOCALSTORAGE
+        // ==========================================
+        function saveStateToStorage() {
+            const zones3 = {};
+            document.querySelectorAll('#task-3 .drop-zone').forEach(z => {
+                const tagEl = z.querySelector('.draggable-item');
+                zones3[z.dataset.expected] = tagEl ? tagEl.dataset.tag : null;
+            });
+
+            const cats6 = { css: [], media: [] };
+            document.querySelectorAll('.cat-drop-zone').forEach(z => {
+                const cat = z.dataset.category;
+                z.querySelectorAll('.media-drag').forEach(el => {
+                    cats6[cat].push(el.textContent.trim());
+                });
+            });
+
+            const state = {
+                studentName: document.getElementById('studentName').value,
+                studentClass: document.getElementById('studentClass').value,
+                schoolName: document.getElementById('schoolName').value,
+                started: !document.getElementById('startScreen').classList.contains('hidden') ? false : true,
+                isFinished: isFinished,
+                unlockUsed: unlockUsed,
+                startTimeISO: startTimeObj ? startTimeObj.toISOString() : null,
+                endTimeISO: endTimeObj ? endTimeObj.toISOString() : null,
+                currentTask: currentTask,
+                answers: {
+                    q1_1: document.querySelector('input[name="q1_1"]:checked')?.value || null,
+                    q1_2: document.querySelector('input[name="q1_2"]:checked')?.value || null,
+                    q1_3: document.querySelector('input[name="q1_3"]:checked')?.value || null,
+                    q2_1: document.querySelector('input[name="q2_1"]:checked')?.value || null,
+                    q2_2: document.querySelector('input[name="q2_2"]:checked')?.value || null,
+                    q2_3: document.querySelector('input[name="q2_3"]:checked')?.value || null,
+                    zones3: zones3,
+                    simPadding: document.getElementById('simPadding').value,
+                    simMargin: document.getElementById('simMargin').value,
+                    simBorder: document.getElementById('simBorder').value,
+                    simRadius: document.getElementById('simRadius').value,
+                    flexJustify: document.getElementById('flexJustify').value,
+                    flexAlign: document.getElementById('flexAlign').value,
+                    flexWrap: document.getElementById('flexWrap').value,
+                    cats6: cats6,
+                    codeEditorInput: document.getElementById('codeEditorInput').value,
+                    valAttr1: document.getElementById('valAttr1').value,
+                    valAttr2: document.getElementById('valAttr2').value,
+                    valAttr3: document.getElementById('valAttr3').value,
+                    valAttr4: document.getElementById('valAttr4').value
+                },
+                savedReportData: savedReportData
+            };
+
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+            } catch (e) {
+                console.error("Помилка збереження в LocalStorage:", e);
+            }
+        }
+
+        function restoreAnswersFromState(answers) {
+            if (!answers) return;
+
+            // Радіокнопки 1-2
+            ['q1_1', 'q1_2', 'q1_3', 'q2_1', 'q2_2', 'q2_3'].forEach(name => {
+                if (answers[name]) {
+                    const radio = document.querySelector(`input[name="${name}"][value="${answers[name]}"]`);
+                    if (radio) radio.checked = true;
+                }
+            });
+
+            // Завдання 3: Drag-and-Drop HTML5
+            resetTask3(false);
+            if (answers.zones3) {
+                Object.entries(answers.zones3).forEach(([expectedZone, tagName]) => {
+                    if (tagName) {
+                        const tagEl = document.querySelector(`#tagBank .draggable-item[data-tag="${tagName}"]`);
+                        const zoneEl = document.querySelector(`#task-3 .drop-zone[data-expected="${expectedZone}"]`);
+                        if (tagEl && zoneEl) {
+                            const slot = zoneEl.querySelector('.slot');
+                            slot.innerHTML = '';
+                            slot.appendChild(tagEl);
+                        }
+                    }
+                });
+                resetEmptySlots3();
+            }
+
+            // Завдання 4: Box Model
+            if (answers.simPadding !== undefined) document.getElementById('simPadding').value = answers.simPadding;
+            if (answers.simMargin !== undefined) document.getElementById('simMargin').value = answers.simMargin;
+            if (answers.simBorder !== undefined) document.getElementById('simBorder').value = answers.simBorder;
+            if (answers.simRadius !== undefined) document.getElementById('simRadius').value = answers.simRadius;
+            updateBoxSim(false);
+
+            // Завдання 5: Flexbox
+            if (answers.flexJustify) document.getElementById('flexJustify').value = answers.flexJustify;
+            if (answers.flexAlign) document.getElementById('flexAlign').value = answers.flexAlign;
+            if (answers.flexWrap) document.getElementById('flexWrap').value = answers.flexWrap;
+            updateFlexSim(false);
+
+            // Завдання 6: Категорії
+            resetTask6(false);
+            if (answers.cats6) {
+                ['css', 'media'].forEach(cat => {
+                    const zoneContainer = document.querySelector(`.cat-drop-zone[data-category="${cat}"] .cat-items`);
+                    if (zoneContainer && Array.isArray(answers.cats6[cat])) {
+                        answers.cats6[cat].forEach(cardText => {
+                            const card = Array.from(document.querySelectorAll('#mediaBank .media-drag'))
+                                .find(el => el.textContent.trim() === cardText);
+                            if (card) zoneContainer.appendChild(card);
+                        });
+                    }
+                });
+            }
+
+            // Завдання 7: Live Код
+            if (answers.codeEditorInput !== undefined) {
+                document.getElementById('codeEditorInput').value = answers.codeEditorInput;
+            }
+
+            // Завдання 8: Валідація
+            if (answers.valAttr1 !== undefined) document.getElementById('valAttr1').value = answers.valAttr1;
+            if (answers.valAttr2 !== undefined) document.getElementById('valAttr2').value = answers.valAttr2;
+            if (answers.valAttr3 !== undefined) document.getElementById('valAttr3').value = answers.valAttr3;
+            if (answers.valAttr4 !== undefined) document.getElementById('valAttr4').value = answers.valAttr4;
+        }
+
+        function initAppOnLoad() {
+            buildNavButtons();
+            initDragAndDrop();
+
+            const raw = localStorage.getItem(STORAGE_KEY);
+            if (!raw) return;
+
+            try {
+                const state = JSON.parse(raw);
+                document.getElementById('studentName').value = state.studentName || '';
+                document.getElementById('studentClass').value = state.studentClass || '11 клас (Сімейна форма)';
+                document.getElementById('schoolName').value = state.schoolName || '';
+                unlockUsed = Boolean(state.unlockUsed);
+                restoreAnswersFromState(state.answers);
+
+                // Якщо робота вже завершена -> блокуємо повторне проходження
+                if (state.isFinished) {
+                    isFinished = true;
+                    savedReportData = state.savedReportData;
+                    startTimeObj = state.startTimeISO ? new Date(state.startTimeISO) : new Date();
+                    endTimeObj = state.endTimeISO ? new Date(state.endTimeISO) : new Date();
+
+                    document.getElementById('startScreen').classList.add('hidden');
+                    document.getElementById('examScreen').classList.add('hidden');
+                    document.getElementById('lockedStudentName').textContent = state.studentName || 'Учень';
+                    
+                    if (unlockUsed) {
+                        document.getElementById('unlockSection').innerHTML = `
+                            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-800 text-xs font-medium text-center">
+                                <i class="fas fa-info-circle mr-1"></i> Одноразовий код розблокування вже було використано. Подальші спроби недоступні.
+                            </div>
+                        `;
+                        const resUnlockBtn = document.getElementById('resultUnlockBtn');
+                        if (resUnlockBtn) resUnlockBtn.classList.add('hidden');
+                    }
+
+                    document.getElementById('lockedScreen').classList.remove('hidden');
+                    return;
+                }
+
+                // Якщо робота розпочата і ще триває -> відновлюємо сесію та реальний залишок часу
+                if (state.started && state.startTimeISO) {
+                    startTimeObj = new Date(state.startTimeISO);
+                    const elapsedSec = Math.floor((Date.now() - startTimeObj.getTime()) / 1000);
+                    timeLeftSeconds = Math.max(0, EXAM_DURATION_SEC - elapsedSec);
+
+                    document.getElementById('headerStudentName').textContent = state.studentName || 'Учень';
+                    document.getElementById('startScreen').classList.add('hidden');
+                    document.getElementById('examScreen').classList.remove('hidden');
+
+                    runLiveCode(false);
+                    if (state.currentTask && state.currentTask >= 1 && state.currentTask <= TOTAL_TASKS) {
+                        goToTask(state.currentTask, false);
+                    }
+
+                    if (timeLeftSeconds <= 0) {
+                        finishAssessment(true);
+                    } else {
+                        startTimer();
+                    }
+                }
+            } catch (e) {
+                console.error("Помилка відновлення стану:", e);
+            }
+        }
+
+        function viewSavedResult() {
+            if (savedReportData) {
+                renderReportUI(savedReportData);
+            } else {
+                finishAssessment(false);
+            }
+            document.getElementById('lockedScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+            if (unlockUsed) {
+                const resUnlockBtn = document.getElementById('resultUnlockBtn');
+                if (resUnlockBtn) resUnlockBtn.classList.add('hidden');
+            }
+        }
+
+        function showUnlockFromResult() {
+            document.getElementById('resultScreen').classList.add('hidden');
+            document.getElementById('lockedStudentName').textContent = document.getElementById('studentName').value.trim() || 'Учень';
+            document.getElementById('lockedScreen').classList.remove('hidden');
+        }
+
+        function attemptUnlock() {
+            if (unlockUsed) {
+                showModal("Розблокування недоступне", "Ви вже використали право одноразового розблокування. Повторне проходження більше неможливе.");
+                return;
+            }
+
+            const studentName = document.getElementById('studentName').value.trim();
+            const enteredCode = document.getElementById('unlockCodeInput').value.trim().toUpperCase();
+
+            if (!enteredCode) {
+                showModal("Помилка", "Введіть код розблокування, отриманий від вчителя.");
+                return;
+            }
+
+            const expectedCode = window.generateUnlockCode(studentName);
+            if (enteredCode === expectedCode) {
+                // Позначаємо, що одноразове розблокування використано назавжди
+                unlockUsed = true;
+                isFinished = false;
+                savedReportData = null;
+                startTimeObj = new Date();
+                endTimeObj = null;
+                timeLeftSeconds = EXAM_DURATION_SEC;
+
+                document.getElementById('timerBox').classList.remove('bg-rose-700');
+                document.getElementById('timerBox').classList.add('bg-slate-900');
+                document.getElementById('lockedScreen').classList.add('hidden');
+                document.getElementById('resultScreen').classList.add('hidden');
+                document.getElementById('headerStudentName').textContent = studentName;
+                document.getElementById('examScreen').classList.remove('hidden');
+
+                goToTask(1, false);
+                runLiveCode(false);
+                saveStateToStorage();
+                startTimer();
+
+                showModal("Доступ відновлено!", "Контрольну роботу одноразово розблоковано. Ви можете відредагувати відповіді або пройти її заново. Таймер запущено на 45 хвилин.");
+            } else {
+                showModal("Невірний код", "Введений код не підходить для вашого прізвища. Перевірте правильність написання або зверніться до вчителя.");
+            }
+        }
+
+        // ==========================================
+        // МОДАЛЬНІ ВІКНА (ЗАМІСТЬ ALERT / CONFIRM)
+        // ==========================================
+        function showModal(title, message, isConfirm = false, onConfirmCallback = null) {
+            const modal = document.getElementById('customModal');
+            document.getElementById('modalTitle').textContent = title;
+            document.getElementById('modalMessage').textContent = message;
+
+            const cancelBtn = document.getElementById('modalCancelBtn');
+            const confirmBtn = document.getElementById('modalConfirmBtn');
+
+            if (isConfirm) {
+                cancelBtn.classList.remove('hidden');
+                confirmBtn.textContent = 'Завершити роботу';
+                confirmBtn.className = 'px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-medium text-sm shadow-sm transition';
+            } else {
+                cancelBtn.classList.add('hidden');
+                confirmBtn.textContent = 'Зрозуміло';
+                confirmBtn.className = 'px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-medium text-sm shadow-sm transition';
+            }
+
+            cancelBtn.onclick = () => modal.classList.add('hidden');
+            confirmBtn.onclick = () => {
+                modal.classList.add('hidden');
+                if (onConfirmCallback) onConfirmCallback();
+            };
+
+            modal.classList.remove('hidden');
+        }
+
+        // ==========================================
+        // СТАРТ КОНТРОЛЬНОЇ РОБОТИ ТА ТАЙМЕР (45 ХВ)
+        // ==========================================
+        function startAssessment() {
+            const nameInput = document.getElementById('studentName').value.trim();
+            if (!nameInput) {
+                showModal("Не заповнено дані", "Будь ласка, введіть ваше прізвище та ім'я перед початком виконання роботи.");
+                return;
+            }
+
+            startTimeObj = new Date();
+            timeLeftSeconds = EXAM_DURATION_SEC;
+
+            document.getElementById('headerStudentName').textContent = nameInput;
+            document.getElementById('startScreen').classList.add('hidden');
+            document.getElementById('examScreen').classList.remove('hidden');
+
+            runLiveCode(false);
+            saveStateToStorage();
+            startTimer();
+        }
+
+        function startTimer() {
+            if (timerInterval) clearInterval(timerInterval);
+            updateTimerDisplay();
+            timerInterval = setInterval(() => {
+                // Розраховуємо точний час на основі startTimeObj, щоб таймер не збивався при оновленні
+                const elapsedSec = Math.floor((Date.now() - startTimeObj.getTime()) / 1000);
+                timeLeftSeconds = Math.max(0, EXAM_DURATION_SEC - elapsedSec);
+                updateTimerDisplay();
+
+                if (timeLeftSeconds <= 300) { // Менше 5 хвилин
+                    document.getElementById('timerBox').classList.replace('bg-slate-900', 'bg-rose-700');
+                }
+
+                if (timeLeftSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    finishAssessment(true);
+                }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            const mins = Math.floor(timeLeftSeconds / 60);
+            const secs = timeLeftSeconds % 60;
+            document.getElementById('timerDisplay').textContent =
+                `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        // ==========================================
+        // НАВІГАЦІЯ МІЖ ЗАВДАННЯМИ
+        // ==========================================
+        function buildNavButtons() {
+            const container = document.getElementById('taskNavButtons');
+            container.innerHTML = '';
+            for (let i = 1; i <= TOTAL_TASKS; i++) {
+                const btn = document.createElement('button');
+                btn.id = `navBtn-${i}`;
+                btn.textContent = taskTitles[i - 1];
+                btn.onclick = () => goToTask(i);
+                btn.className = i === 1
+                    ? 'px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition bg-indigo-600 text-white shadow-sm'
+                    : 'px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-100';
+                container.appendChild(btn);
+            }
+        }
+
+        function goToTask(num, shouldSave = true) {
+            document.getElementById(`task-${currentTask}`).classList.add('hidden');
+            document.getElementById(`navBtn-${currentTask}`).className = 'px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition bg-white text-slate-600 border border-slate-200 hover:bg-slate-100';
+
+            currentTask = num;
+            document.getElementById(`task-${currentTask}`).classList.remove('hidden');
+            document.getElementById(`navBtn-${currentTask}`).className = 'px-3 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition bg-indigo-600 text-white shadow-sm';
+
+            document.getElementById('taskCounterLabel').textContent = `Завдання ${currentTask} з ${TOTAL_TASKS}`;
+            document.getElementById('prevTaskBtn').disabled = (currentTask === 1);
+            document.getElementById('nextTaskBtn').style.visibility = (currentTask === TOTAL_TASKS) ? 'hidden' : 'visible';
+            if (shouldSave) saveStateToStorage();
+        }
+
+        function changeTask(delta) {
+            const next = currentTask + delta;
+            if (next >= 1 && next <= TOTAL_TASKS) {
+                goToTask(next);
+            }
+        }
+
+        // ==========================================
+        // ЛОГІКА DRAG-AND-DROP (ЗАВДАННЯ 3 І 6) + TOUCH ПІДТРИМКА
+        // ==========================================
+        let draggedElement = null;
+
+        function initDragAndDrop() {
+            // Завдання 3: семантичні теги HTML5
+            const draggables3 = document.querySelectorAll('#tagBank .draggable-item');
+            const dropZones3 = document.querySelectorAll('#task-3 .drop-zone');
+
+            draggables3.forEach(item => {
+                item.addEventListener('dragstart', (e) => {
+                    draggedElement = item;
+                    e.dataTransfer.setData('text/plain', item.dataset.tag);
+                });
+                // Альтернатива для сенсорних екранів: клік переміщує в перший вільний слот
+                item.addEventListener('click', () => {
+                    if (item.parentElement.id === 'tagBank') {
+                        const emptySlot = Array.from(dropZones3).find(z => !z.querySelector('.draggable-item'));
+                        if (emptySlot) placeTagInZone(item, emptySlot);
+                    } else {
+                        document.getElementById('tagBank').appendChild(item);
+                        resetEmptySlots3();
+                        saveStateToStorage();
+                    }
+                });
+            });
+
+            dropZones3.forEach(zone => {
+                zone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    zone.classList.add('drag-over');
+                });
+                zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+                zone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    zone.classList.remove('drag-over');
+                    if (draggedElement && draggedElement.dataset.tag) {
+                        placeTagInZone(draggedElement, zone);
+                    }
+                });
+            });
+
+            // Завдання 6: сортування за категоріями
+            const draggables6 = document.querySelectorAll('.media-drag');
+            const dropZones6 = document.querySelectorAll('.cat-drop-zone');
+
+            draggables6.forEach(item => {
+                item.addEventListener('dragstart', () => {
+                    draggedElement = item;
+                });
+                // Клік для мобільних пристроїв
+                item.addEventListener('click', () => {
+                    if (item.parentElement.id === 'mediaBank') {
+                        dropZones6[0].querySelector('.cat-items').appendChild(item);
+                    } else if (item.closest('[data-category="css"]')) {
+                        dropZones6[1].querySelector('.cat-items').appendChild(item);
+                    } else {
+                        document.getElementById('mediaBank').appendChild(item);
+                    }
+                    saveStateToStorage();
+                });
+            });
+
+            dropZones6.forEach(zone => {
+                zone.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    zone.classList.add('drag-over');
+                });
+                zone.addEventListener('dragleave', () => zone.classList.remove('drag-over'));
+                zone.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    zone.classList.remove('drag-over');
+                    if (draggedElement && draggedElement.classList.contains('media-drag')) {
+                        zone.querySelector('.cat-items').appendChild(draggedElement);
+                        saveStateToStorage();
+                    }
+                });
+            });
+        }
+
+        function placeTagInZone(tagEl, zone) {
+            const slot = zone.querySelector('.slot');
+            const existing = slot.querySelector('.draggable-item');
+            if (existing) {
+                document.getElementById('tagBank').appendChild(existing);
+            }
+            slot.innerHTML = '';
+            slot.appendChild(tagEl);
+            resetEmptySlots3();
+            saveStateToStorage();
+        }
+
+        function resetEmptySlots3() {
+            document.querySelectorAll('#task-3 .slot').forEach(slot => {
+                if (!slot.querySelector('.draggable-item')) {
+                    slot.textContent = 'Перетягніть тег';
+                }
+            });
+        }
+
+        function resetTask3(shouldSave = true) {
+            const bank = document.getElementById('tagBank');
+            document.querySelectorAll('#task-3 .draggable-item').forEach(el => bank.appendChild(el));
+            resetEmptySlots3();
+            if (shouldSave) saveStateToStorage();
+        }
+
+        function resetTask6(shouldSave = true) {
+            const bank = document.getElementById('mediaBank');
+            document.querySelectorAll('.media-drag').forEach(el => bank.appendChild(el));
+            if (shouldSave) saveStateToStorage();
+        }
+
+        // ==========================================
+        // СИМУЛЯЦІЇ (ЗАВДАННЯ 4 І 5) ТА LIVE КОД (ЗАВДАННЯ 7)
+        // ==========================================
+        function updateBoxSim(shouldSave = true) {
+            const p = document.getElementById('simPadding').value;
+            const m = document.getElementById('simMargin').value;
+            const b = document.getElementById('simBorder').value;
+            const r = document.getElementById('simRadius').value;
+
+            document.getElementById('valPadding').textContent = `${p}px`;
+            document.getElementById('valMargin').textContent = `${m}px`;
+            document.getElementById('valBorder').textContent = `${b}px`;
+            document.getElementById('valRadius').textContent = `${r}px`;
+
+            const box = document.getElementById('simTargetBox');
+            box.style.padding = `${p}px`;
+            box.style.margin = `${m}px`;
+            box.style.borderWidth = `${b}px`;
+            box.style.borderRadius = `${r}px`;
+            if (shouldSave) saveStateToStorage();
+        }
+
+        function updateFlexSim(shouldSave = true) {
+            const jc = document.getElementById('flexJustify').value;
+            const ai = document.getElementById('flexAlign').value;
+            const fw = document.getElementById('flexWrap').value;
+
+            const preview = document.getElementById('flexPreview');
+            preview.style.justifyContent = jc;
+            preview.style.alignItems = ai;
+            preview.style.flexWrap = fw;
+            if (shouldSave) saveStateToStorage();
+        }
+
+        function runLiveCode(shouldSave = true) {
+            const code = document.getElementById('codeEditorInput').value;
+            const iframe = document.getElementById('livePreviewFrame');
+            const doc = iframe.contentDocument || iframe.contentWindow.document;
+            doc.open();
+            doc.write(code);
+            doc.close();
+            if (shouldSave) saveStateToStorage();
+        }
+
+        // ==========================================
+        // ОЦІНЮВАННЯ РЕЗУЛЬТАТІВ (12-БАЛЬНА ШКАЛА)
+        // ==========================================
+        function calculateScores() {
+            const results = [];
+
+            // Завдання 1: Теорія 1 (1.5 бала)
+            let s1 = 0;
+            if (document.querySelector('input[name="q1_1"]:checked')?.value === 'promo') s1 += 0.5;
+            if (document.querySelector('input[name="q1_2"]:checked')?.value === 'bottom') s1 += 0.5;
+            if (document.querySelector('input[name="q1_3"]:checked')?.value === 'linear') s1 += 0.5;
+            results.push({ num: 1, title: "Теорія: Тренди, види та структура сайтів", score: s1, max: 1.5 });
+
+            // Завдання 2: Теорія 2 (1.5 бала)
+            let s2 = 0;
+            if (document.querySelector('input[name="q2_1"]:checked')?.value === 'svg') s2 += 0.5;
+            if (document.querySelector('input[name="q2_2"]:checked')?.value === 'cc_by') s2 += 0.5;
+            if (document.querySelector('input[name="q2_3"]:checked')?.value === 'dom_tree') s2 += 0.5;
+            results.push({ num: 2, title: "Теорія: Вебграфіка, авторське право та DOM", score: s2, max: 1.5 });
+
+            // Завдання 3: Практика Drag-and-Drop HTML5 (1.5 бала)
+            let correctZones3 = 0;
+            document.querySelectorAll('#task-3 .drop-zone').forEach(zone => {
+                const expected = zone.dataset.expected;
+                const placed = zone.querySelector('.draggable-item')?.dataset.tag;
+                if (expected === placed) correctZones3++;
+            });
+            const s3 = Number(((correctZones3 / 5) * 1.5).toFixed(2));
+            results.push({ num: 3, title: "Практика (Drag-and-Drop): Семантичний каркас HTML5", score: s3, max: 1.5 });
+
+            // Завдання 4: Симуляція Box Model (1.5 бала)
+            let s4 = 0;
+            if (document.getElementById('simPadding').value === '24') s4 += 0.4;
+            if (document.getElementById('simMargin').value === '16') s4 += 0.4;
+            if (document.getElementById('simBorder').value === '4') s4 += 0.35;
+            if (document.getElementById('simRadius').value === '16') s4 += 0.35;
+            results.push({ num: 4, title: "Практика (Симуляція): Блокова модель CSS (Box Model)", score: Number(s4.toFixed(2)), max: 1.5 });
+
+            // Завдання 5: Симуляція Flexbox (1.5 бала)
+            let s5 = 0;
+            if (document.getElementById('flexJustify').value === 'space-between') s5 += 0.5;
+            if (document.getElementById('flexAlign').value === 'center') s5 += 0.5;
+            if (document.getElementById('flexWrap').value === 'wrap') s5 += 0.5;
+            results.push({ num: 5, title: "Практика (Симуляція): Адаптивна верстка Flexbox", score: s5, max: 1.5 });
+
+            // Завдання 6: Практика Drag-and-Drop Категорії (1.5 бала)
+            let correctCards6 = 0;
+            document.querySelectorAll('.cat-drop-zone').forEach(zone => {
+                const expectedCat = zone.dataset.category;
+                zone.querySelectorAll('.media-drag').forEach(card => {
+                    if (card.dataset.cat === expectedCat) correctCards6++;
+                });
+            });
+            const s6 = Number(((correctCards6 / 6) * 1.5).toFixed(2));
+            results.push({ num: 6, title: "Практика (Drag-and-Drop): Кросбраузерність та мультимедіа", score: s6, max: 1.5 });
+
+            // Завдання 7: Практика Live Код (1.5 бала)
+            const codeVal = document.getElementById('codeEditorInput').value.toLowerCase();
+            let s7 = 0;
+            if (codeVal.includes('<h1>') && codeVal.includes('мій вебпроєкт') && codeVal.includes('</h1>')) s7 += 0.5;
+            if (codeVal.includes('<button') && codeVal.includes('sayhello()')) s7 += 0.5;
+            if (codeVal.includes('<a') && codeVal.includes('href=') && codeVal.includes('mon.gov.ua')) s7 += 0.5;
+            results.push({ num: 7, title: "Практика (Кодування): Верстка та події JavaScript", score: s7, max: 1.5 });
+
+            // Завдання 8: Практика Валідація форм (1.5 бала)
+            let s8 = 0;
+            if (document.getElementById('valAttr1').value === 'email') s8 += 0.35;
+            if (document.getElementById('valAttr2').value === 'required') s8 += 0.4;
+            if (document.getElementById('valAttr3').value === 'min_max') s8 += 0.4;
+            if (document.getElementById('valAttr4').value === 'pattern') s8 += 0.35;
+            results.push({ num: 8, title: "Практика: Валідація даних HTML5-форм", score: Number(s8.toFixed(2)), max: 1.5 });
+
+            return results;
+        }
+
+        // ==========================================
+        // ЗАВЕРШЕННЯ РОБОТИ ТА ФОРМУВАННЯ ЗВІТУ
+        // ==========================================
+        function confirmFinish() {
+            showModal(
+                "Завершити контрольну роботу?",
+                "Після підтвердження ви перейдете до сторінки результатів та зможете завантажити підсумковий PDF-звіт. Повернутися до редагування відповідей буде неможливо.",
+                true,
+                () => finishAssessment(false)
+            );
+        }
+
+        function finishAssessment(isAutoTimeout) {
+            if (isFinished) return;
+            isFinished = true;
+            clearInterval(timerInterval);
+            endTimeObj = new Date();
+
+            if (isAutoTimeout) {
+                showModal("Час вичерпано!", "Відведені 45 хвилин завершено. Ваші відповіді автоматично збережено та оцінено.");
+            }
+
+            const scores = calculateScores();
+            const totalRaw = scores.reduce((acc, item) => acc + item.score, 0);
+            const finalGrade = Math.max(1, Math.round(totalRaw)); // Округлення до цілого балу за 12-бальною шкалою
+
+            // Форматування дати і часу
+            const formatDate = (d) => d.toLocaleDateString('uk-UA', { day: '2-digit', month: '2-digit', year: 'numeric' });
+            const formatTime = (d) => d.toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+
+            const studentName = document.getElementById('studentName').value.trim();
+            const studentClass = document.getElementById('studentClass').value.trim();
+            const schoolName = document.getElementById('schoolName').value.trim();
+
+            // Визначення рівня навчальних досягнень
+            let level = "Початковий рівень (1–3 бали)";
+            if (finalGrade >= 10) level = "Високий рівень (10–12 балів)";
+            else if (finalGrade >= 7) level = "Достатній рівень (7–9 балів)";
+            else if (finalGrade >= 4) level = "Середній рівень (4–6 балів)";
+
+            // Генерація унікального коду протоколу
+            const hash = Math.abs(studentName.split('').reduce((a, b) => ((a << 5) - a) + b.charCodeAt(0), 0)) % 9000 + 1000;
+
+            savedReportData = {
+                studentName,
+                studentMeta: schoolName ? `${studentClass} • ${schoolName}` : studentClass,
+                dateStr: formatDate(startTimeObj),
+                timeRangeStr: `${formatTime(startTimeObj)} — ${formatTime(endTimeObj)}`,
+                finalGrade,
+                totalRaw,
+                level,
+                verificationCode: `ID: WEB11-${finalGrade}-${hash}${unlockUsed ? '-R1' : ''}`,
+                scores
+            };
+
+            renderReportUI(savedReportData);
+            saveStateToStorage();
+
+            if (unlockUsed) {
+                const resUnlockBtn = document.getElementById('resultUnlockBtn');
+                if (resUnlockBtn) resUnlockBtn.classList.add('hidden');
+            }
+
+            document.getElementById('examScreen').classList.add('hidden');
+            document.getElementById('resultScreen').classList.remove('hidden');
+        }
+
+        function renderReportUI(data) {
+            document.getElementById('resStudentName').textContent = data.studentName;
+            document.getElementById('resStudentMeta').textContent = data.studentMeta;
+            document.getElementById('resDate').textContent = data.dateStr;
+            document.getElementById('resTimeRange').textContent = data.timeRangeStr;
+            document.getElementById('resFinalGrade').textContent = `${data.finalGrade} / 12`;
+            document.getElementById('resTotalRaw').textContent = `${data.totalRaw.toFixed(2)} / 12.00 балів`;
+            document.getElementById('resLevelText').textContent = data.level;
+            document.getElementById('resVerificationCode').textContent = data.verificationCode;
+
+            // Заповнення таблиці результатів
+            const tbody = document.getElementById('resBreakdownBody');
+            tbody.innerHTML = '';
+            data.scores.forEach(item => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="py-2.5 px-4 font-mono text-slate-500">${item.num}</td>
+                    <td class="py-2.5 px-4 text-slate-800">${item.title}</td>
+                    <td class="py-2.5 px-4 text-right font-semibold ${item.score === item.max ? 'text-emerald-600' : 'text-slate-700'}">
+                        ${item.score.toFixed(2)} / ${item.max.toFixed(1)}
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Ініціалізація при завантаженні сторінки
+        window.addEventListener('DOMContentLoaded', initAppOnLoad);
+
+        // ==========================================
+        // ЕКСПОРТ ЗВІТУ В PDF НА КОМП'ЮТЕР УЧНЯ
+        // ==========================================
+        function downloadResultPDF() {
+            const element = document.getElementById('pdfReportContent');
+            const studentName = document.getElementById('studentName').value.trim().replace(/\s+/g, '_');
+            const opt = {
+                margin:       10,
+                filename:     `Семестрове_Вебтехнології_11кл_${studentName}.pdf`,
+                image:        { type: 'jpeg', quality: 0.98 },
+                html2canvas:  { scale: 2, useCORS: true },
+                jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(element).save();
+        }
+    </script>
+</body>
+</html>
