@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Тест: Моделі та моделювання. Аналіз і візуалізація даних (10 клас)</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --danger: #dc2626;
+            --success: #16a34a;
+            --bg: #f1f5f9;
+            --card: #ffffff;
+            --text: #1e293b;
+            --border: #cbd5e1;
+        }
+
+        * {
+            box-sizing: border-box;
+            user-select: none; /* Заборона виділення тексту */
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            background: var(--card);
+            width: 95%;
+            max-width: 850px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            padding: 32px;
+            margin: 20px auto;
+        }
+
+        /* Екрани */
+        .screen {
+            display: none;
+        }
+        .screen.active {
+            display: block;
+        }
+
+        h1 {
+            font-size: 1.6rem;
+            color: var(--primary-dark);
+            margin-top: 0;
+            text-align: center;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #475569;
+            margin-bottom: 24px;
+            font-size: 0.95rem;
+        }
+
+        .warning-box {
+            background-color: #fef2f2;
+            border-left: 4px solid var(--danger);
+            padding: 16px;
+            border-radius: 8px;
+            margin-bottom: 24px;
+            color: #991b1b;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+        input[type="text"], input[type="number"], select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid var(--border);
+            border-radius: 8px;
+            font-size: 1rem;
+            user-select: text;
+        }
+
+        input[type="text"]:focus, input[type="number"]:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 1.05rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.2s;
+        }
+
+        .btn:hover {
+            background-color: var(--primary-dark);
+        }
+
+        .btn-danger {
+            background-color: var(--danger);
+        }
+
+        /* Верхня панель тесту */
+        .test-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #e2e8f0;
+            padding: 12px 20px;
+            border-radius: 10px;
+            margin-bottom: 24px;
+            position: sticky;
+            top: 10px;
+            z-index: 100;
+        }
+
+        .timer {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: var(--danger);
+            font-variant-numeric: tabular-nums;
+        }
+
+        .question-card {
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            background: #f8fafc;
+        }
+
+        .topic-badge {
+            display: inline-block;
+            background: #dbeafe;
+            color: var(--primary-dark);
+            font-size: 0.8rem;
+            font-weight: 600;
+            padding: 4px 10px;
+            border-radius: 20px;
+            margin-bottom: 10px;
+        }
+
+        .question-title {
+            font-weight: 600;
+            font-size: 1.05rem;
+            margin-bottom: 14px;
+            line-height: 1.4;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 10px 14px;
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            margin-bottom: 8px;
+            cursor: pointer;
+            transition: all 0.15s;
+        }
+
+        .option-label:hover {
+            border-color: var(--primary);
+            background: #eff6ff;
+        }
+
+        .option-label input {
+            margin-right: 12px;
+            transform: scale(1.2);
+        }
+
+        /* Відповідність і послідовність */
+        .match-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            align-items: center;
+            margin-bottom: 10px;
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        /* Екран результатів */
+        .result-box {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .score-circle {
+            width: 130px;
+            height: 130px;
+            border-radius: 50%;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 20px;
+            font-size: 2rem;
+            font-weight: bold;
+        }
+
+        .score-circle span {
+            font-size: 0.9rem;
+            font-weight: normal;
+        }
+
+        .terminated-alert {
+            background: #fee2e2;
+            color: #991b1b;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            border: 1px solid #f87171;
+        }
+    </style>
+</head>
+<body oncontextmenu="return false;">
+
+<div class="container">
+    <!-- ЕКРАН 1: СТАРТ -->
+    <div id="start-screen" class="screen active">
+        <h1>Тестування з інформатики (10 клас)</h1>
+        <div class="subtitle">
+            За підручником Й. Я. Ривкінда та ін. (Розділ 2: Моделі та моделювання. Аналіз і візуалізація даних, п. 2.1–2.5)
+        </div>
+
+        <div class="warning-box">
+            <strong>УВАГА! Правила проведення тестування:</strong>
+            <ul>
+                <li>Час виконання роботи: <strong>15 хвилин</strong> (10 завдань різних форм).</li>
+                <li>Тест відкривається виключно у <strong>повноекранному режимі</strong>.</li>
+                <li><strong>Заборонено</strong> виходити з повноекранного режиму (клавіша <code>Esc</code>), згортати вікно браузера або перемикатися на інші вкладки/програми.</li>
+                <li>При спробі згорнути сторінку чи вийти з повноекранного режиму <strong>тест миттєво переривається</strong> з автоматичним виставленням оцінки!</li>
+            </ul>
+        </div>
+
+        <div class="input-group">
+            <label for="student-name">Прізвище та ім'я учня / учениці:</label>
+            <input type="text" id="student-name" placeholder="Наприклад: Коваленко Олександр" required>
+        </div>
+
+        <div class="input-group">
+            <label for="student-class">Клас:</label>
+            <input type="text" id="student-class" value="10-" placeholder="Наприклад: 10-А" required>
+        </div>
+
+        <button class="btn" onclick="startTest()">Розпочати тестування (на весь екран)</button>
+    </div>
+
+    <!-- ЕКРАН 2: ТЕСТ -->
+    <div id="test-screen" class="screen">
+        <div class="test-header">
+            <div>
+                <strong id="display-student">Учень</strong> | <span id="display-class">Клас</span>
+            </div>
+            <div class="timer" id="timer-display">15:00</div>
+        </div>
+
+        <form id="quiz-form">
+            <!-- Питання 1 (2.1 - Одиничний вибір) -->
+            <div class="question-card">
+                <div class="topic-badge">2.1. Комп’ютерне моделювання та експеримент</div>
+                <div class="question-title">1. Як називається дослідження моделі об’єкта з використанням комп’ютерного моделювання шляхом багаторазових запусків програми для різних наборів вхідних даних? (1 бал)</div>
+                <label class="option-label"><input type="radio" name="q1" value="a"> Статистична вибірка</label>
+                <label class="option-label"><input type="radio" name="q1" value="b"> Комп’ютерний експеримент</label>
+                <label class="option-label"><input type="radio" name="q1" value="c"> Інфографіка</label>
+                <label class="option-label"><input type="radio" name="q1" value="d"> Оптимізація моделі</label>
+            </div>
+
+            <!-- Питання 2 (2.1 - Множинний вибір) -->
+            <div class="question-card">
+                <div class="topic-badge">2.1. Комп’ютерне моделювання та експеримент</div>
+                <div class="question-title">2. На які види поділяються комп’ютерні моделі за способом подання (за підручником Ривкінда)? Оберіть ТРИ правильні відповіді. (1.5 бала)</div>
+                <label class="option-label"><input type="checkbox" name="q2" value="math"> Розрахункові (математичні)</label>
+                <label class="option-label"><input type="checkbox" name="q2" value="imitation"> Імітаційні</label>
+                <label class="option-label"><input type="checkbox" name="q2" value="graphic"> Графічні</label>
+                <label class="option-label"><input type="checkbox" name="q2" value="material"> Матеріальні</label>
+                <label class="option-label"><input type="checkbox" name="q2" value="verbal"> Словесні</label>
+            </div>
+
+            <!-- Питання 3 (2.2 - Відповідність) -->
+            <div class="question-card">
+                <div class="topic-badge">2.2. Аналіз рядів даних</div>
+                <div class="question-title">3. Установіть відповідність між статистичними характеристиками вибірки та їхнім змістом: (1.5 бала)</div>
+                <div class="match-row">
+                    <div>1. Мода вибірки</div>
+                    <select name="q3_1">
+                        <option value="">-- Оберіть відповідь --</option>
+                        <option value="A">Значення, яке трапляється у вибірці найчастіше</option>
+                        <option value="B">Число, яке ділить упорядковану вибірку навпіл</option>
+                        <option value="C">Міра розсіювання значень навколо середнього</option>
+                        <option value="D">Різниця між найбільшим і найменшим значеннями</option>
+                    </select>
+                </div>
+                <div class="match-row">
+                    <div>2. Медіана вибірки</div>
+                    <select name="q3_2">
+                        <option value="">-- Оберіть відповідь --</option>
+                        <option value="A">Значення, яке трапляється у вибірці найчастіше</option>
+                        <option value="B">Число, яке ділить упорядковану вибірку навпіл</option>
+                        <option value="C">Міра розсіювання значень навколо середнього</option>
+                        <option value="D">Різниця між найбільшим і найменшим значеннями</option>
+                    </select>
+                </div>
+                <div class="match-row">
+                    <div>3. Дисперсія / стандартне відхилення</div>
+                    <select name="q3_3">
+                        <option value="">-- Оберіть відповідь --</option>
+                        <option value="A">Значення, яке трапляється у вибірці найчастіше</option>
+                        <option value="B">Число, яке ділить упорядковану вибірку навпіл</option>
+                        <option value="C">Міра розсіювання значень навколо середнього</option>
+                        <option value="D">Різниця між найбільшим і найменшим значеннями</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Питання 4 (2.2 - Одиничний вибір) -->
+            <div class="question-card">
+                <div class="topic-badge">2.2. Аналіз рядів даних</div>
+                <div class="question-title">4. Яку функцію в табличному процесорі Excel використовують для обчислення середнього квадратичного (стандартного) відхилення за вибіркою? (1 бал)</div>
+                <label class="option-label"><input type="radio" name="q4" value="a"> AVERAGE (СРЗНАЧ)</label>
+                <label class="option-label"><input type="radio" name="q4" value="b"> STDEV.S (СТАНДОТКЛОН.В)</label>
+                <label class="option-label"><input type="radio" name="q4" value="c"> MODE.SNGL (МОДА.ОДН)</label>
+                <label class="option-label"><input type="radio" name="q4" value="d"> MEDIAN (МЕДИАНА)</label>
+            </div>
+
+            <!-- Питання 5 (2.3 - Одиничний вибір) -->
+            <div class="question-card">
+                <div class="topic-badge">2.3. Візуалізація рядів даних. Тренди. Інфографіка</div>
+                <div class="question-title">5. Що таке лінія тренду на діаграмі в табличному процесорі? (1 бал)</div>
+                <label class="option-label"><input type="radio" name="q5" value="a"> Геометричне відображення середніх значень і тенденції зміни даних для прогнозування</label>
+                <label class="option-label"><input type="radio" name="q5" value="b"> Лінія, що з’єднує лише максимальне та мінімальне значення ряду</label>
+                <label class="option-label"><input type="radio" name="q5" value="c"> Вертикальна вісь, на якій відображаються назви категорій</label>
+                <label class="option-label"><input type="radio" name="q5" value="d"> Межа області побудови діаграми</label>
+            </div>
+
+            <!-- Питання 6 (2.3 - Множинний вибір) -->
+            <div class="question-card">
+                <div class="topic-badge">2.3. Візуалізація рядів даних. Тренди. Інфографіка</div>
+                <div class="question-title">6. Які твердження щодо інфографіки є правильними? Оберіть ДВІ правильні відповіді. (1 бал)</div>
+                <label class="option-label"><input type="checkbox" name="q6" value="visual"> Це графічний спосіб подання інформації, даних і знань для швидкого та чіткого їх сприйняття</label>
+                <label class="option-label"><input type="checkbox" name="q6" value="elements"> Вона поєднує візуальні образи (іконки, діаграми, схеми) з лаконічним текстом</label>
+                <label class="option-label"><input type="checkbox" name="q6" value="onlytext"> Інфографіка містить виключно суцільний науковий текст без графічних елементів</label>
+                <label class="option-label"><input type="checkbox" name="q6" value="excelonly"> Створити інфографіку можна виключно мовою програмування Free Pascal</label>
+            </div>
+
+            <!-- Питання 7 (2.4 - Відповідність функцій Excel) -->
+            <div class="question-card">
+                <div class="topic-badge">2.4. Фінансові розрахунки</div>
+                <div class="question-title">7. Установіть відповідність між фінансовими функціями табличного процесора Excel та їхнім призначенням: (1.5 бала)</div>
+                <div class="match-row">
+                    <div>1. FV (БС)</div>
+                    <select name="q7_1">
+                        <option value="">-- Оберіть призначення --</option>
+                        <option value="future">Обчислює майбутню вартість інвестиції (депозиту)</option>
+                        <option value="payment">Обчислює суму періодичного платежу за кредитом</option>
+                        <option value="present">Обчислює теперішню (поточну) вартість інвестиції</option>
+                    </select>
+                </div>
+                <div class="match-row">
+                    <div>2. PMT (ПЛТ)</div>
+                    <select name="q7_2">
+                        <option value="">-- Оберіть призначення --</option>
+                        <option value="future">Обчислює майбутню вартість інвестиції (депозиту)</option>
+                        <option value="payment">Обчислює суму періодичного платежу за кредитом</option>
+                        <option value="present">Обчислює теперішню (поточну) вартість інвестиції</option>
+                    </select>
+                </div>
+                <div class="match-row">
+                    <div>3. PV (ПС)</div>
+                    <select name="q7_3">
+                        <option value="">-- Оберіть призначення --</option>
+                        <option value="future">Обчислює майбутню вартість інвестиції (депозиту)</option>
+                        <option value="payment">Обчислює суму періодичного платежу за кредитом</option>
+                        <option value="present">Обчислює теперішню (поточну) вартість інвестиції</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Питання 8 (2.4 - Коротке числове введення) -->
+            <div class="question-card">
+                <div class="topic-badge">2.4. Фінансові розрахунки</div>
+                <div class="question-title">8. У фінансовій функції Excel <code>PMT(rate; nper; pv)</code> кредит узято на 3 роки зі щомісячним погашенням під 12% річних. Чому дорівнюватиме аргумент <code>nper</code> (загальна кількість періодів виплат)? Уведіть лише ціле число: (1 бал)</div>
+                <input type="number" name="q8" placeholder="Введіть число...">
+            </div>
+
+            <!-- Питання 9 (2.5 - Послідовність етапів) -->
+            <div class="question-card">
+                <div class="topic-badge">2.5. Задачі оптимізації</div>
+                <div class="question-title">9. Установіть правильну послідовність дій під час розв’язування задачі оптимізації в табличному процесорі за допомогою надбудови «Пошук розв’язку» (Solver): (1.5 бала)</div>
+                <div class="match-row">
+                    <div>Крок 1:</div>
+                    <select name="q9_1">
+                        <option value="">-- Оберіть дію --</option>
+                        <option value="table">Створити математичну модель та ввести формули у клітинки таблиці</option>
+                        <option value="target">Указати цільову клітинку, напрямок оптимізації (макс/мін) та змінювані клітинки</option>
+                        <option value="constraints">Додати систему обмежень на змінні та запустити пошук розв'язку</option>
+                    </select>
+                </div>
+                <div class="match-row">
+                    <div>Крок 2:</div>
+                    <select name="q9_2">
+                        <option value="">-- Оберіть дію --</option>
+                        <option value="table">Створити математичну модель та ввести формули у клітинки таблиці</option>
+                        <option value="target">Указати цільову клітинку, напрямок оптимізації (макс/мін) та змінювані клітинки</option>
+                        <option value="constraints">Додати систему обмежень на змінні та запустити пошук розв'язку</option>
+                    </select>
+                </div>
+                <div class="match-row">
+                    <div>Крок 3:</div>
+                    <select name="q9_3">
+                        <option value="">-- Оберіть дію --</option>
+                        <option value="table">Створити математичну модель та ввести формули у клітинки таблиці</option>
+                        <option value="target">Указати цільову клітинку, напрямок оптимізації (макс/мін) та змінювані клітинки</option>
+                        <option value="constraints">Додати систему обмежень на змінні та запустити пошук розв'язку</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Питання 10 (2.5 - Одиничний вибір) -->
+            <div class="question-card">
+                <div class="topic-badge">2.5. Задачі оптимізації</div>
+                <div class="question-title">10. Чим засіб «Підбір параметра» (Goal Seek) відрізняється від надбудови «Пошук розв’язку» (Solver)? (1 бал)</div>
+                <label class="option-label"><input type="radio" name="q10" value="a"> «Підбір параметра» змінює значення лише однієї клітинки для досягнення заданого результату без урахування системи обмежень</label>
+                <label class="option-label"><input type="radio" name="q10" value="b"> «Підбір параметра» дозволяє шукати лише максимум функції, а «Пошук розв’язку» — лише мінімум</label>
+                <label class="option-label"><input type="radio" name="q10" value="c"> «Підбір параметра» працює з десятками змінних клітинок одночасно</label>
+                <label class="option-label"><input type="radio" name="q10" value="d"> Між цими інструментами немає жодної різниці</label>
+            </div>
+
+            <button type="button" class="btn" onclick="finishTest(false)">Завершити тест та отримати оцінку</button>
+        </form>
+    </div>
+
+    <!-- ЕКРАН 3: РЕЗУЛЬТАТ -->
+    <div id="result-screen" class="screen">
+        <div class="result-box">
+            <h1>Результати тестування</h1>
+            <div id="termination-message" class="terminated-alert" style="display: none;"></div>
+            
+            <p><strong id="res-student"></strong> (<span id="res-class"></span>)</p>
+            
+            <div class="score-circle">
+                <div id="res-grade">0</div>
+                <span>з 12 балів</span>
+            </div>
+
+            <p id="res-details" style="font-size: 1.1rem; color: #334155;"></p>
+            <p id="res-time" style="color: #64748b; font-size: 0.9rem;"></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    let timeLeft = 15 * 60; // 15 хвилин у секундах
+    let timerInterval = null;
+    let isTestActive = false;
+    let isFinished = false;
+
+    // Запуск тесту та перехід у повноекранний режим
+    function startTest() {
+        const name = document.getElementById('student-name').value.trim();
+        const sClass = document.getElementById('student-class').value.trim();
+
+        if (!name || sClass.length < 2) {
+            alert("Будь ласка, введіть прізвище, ім'я та клас перед початком!");
+            return;
+        }
+
+        const elem = document.documentElement;
+        if (elem.requestFullscreen) {
+            elem.requestFullscreen().then(() => {
+                initQuizUI(name, sClass);
+            }).catch((err) => {
+                alert("Не вдалося увімкнути повноекранний режим. Дозвольте повноекранний режим у браузері! (" + err.message + ")");
+            });
+        } else {
+            alert("Ваш браузер не підтримує повноекранний режим.");
+        }
+    }
+
+    function initQuizUI(name, sClass) {
+        document.getElementById('display-student').textContent = name;
+        document.getElementById('display-class').textContent = sClass;
+
+        document.getElementById('start-screen').classList.remove('active');
+        document.getElementById('test-screen').classList.add('active');
+
+        // Невелика затримка перед увімкненням моніторингу, щоб браузер стабілізував Fullscreen
+        setTimeout(() => {
+            isTestActive = true;
+        }, 500);
+
+        timerInterval = setInterval(updateTimer, 1000);
+    }
+
+    function updateTimer() {
+        if (!isTestActive || isFinished) return;
+
+        timeLeft--;
+        const minutes = Math.floor(timeLeft / 60);
+        const seconds = timeLeft % 60;
+        document.getElementById('timer-display').textContent = 
+            `${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+
+        if (timeLeft <= 0) {
+            finishTest(true, "Час вичерпано! Тест завершено автоматично.");
+        }
+    }
+
+    // --- ЗАХИСТ ВІД ВИХОДУ З ПОВНОЕКРАННОГО РЕЖИМУ ТА ЗГОРТАННЯ ---
+    
+    // 1. Відстеження виходу з Fullscreen (натискання Esc або системна кнопка)
+    document.addEventListener('fullscreenchange', () => {
+        if (isTestActive && !isFinished && !document.fullscreenElement) {
+            finishTest(true, "ПОРУШЕННЯ: Ви вийшли з повноекранного режиму! Проходження тесту миттєво перервано.");
+        }
+    });
+
+    // 2. Відстеження перемикання вкладок або згортання вікна
+    document.addEventListener('visibilitychange', () => {
+        if (isTestActive && !isFinished && document.hidden) {
+            finishTest(true, "ПОРУШЕННЯ: Ви згорнули сторінку або перейшли на іншу вкладку! Тест миттєво перервано.");
+        }
+    });
+
+    // 3. Відстеження втрати фокусу вікном (Alt+Tab, клік на інше вікно)
+    window.addEventListener('blur', () => {
+        if (isTestActive && !isFinished) {
+            // Ігноруємо blur, якщо фокус перейшов на внутрішній <select>
+            setTimeout(() => {
+                if (document.activeElement && document.activeElement.tagName === 'SELECT') return;
+                if (isTestActive && !isFinished && !document.hasFocus()) {
+                    finishTest(true, "ПОРУШЕННЯ: Втрачено фокус вікна тестування! Тест миттєво перервано.");
+                }
+            }, 150);
+        }
+    });
+
+    // Блокування гарячих клавіш
+    document.addEventListener('keydown', (e) => {
+        if (isTestActive && !isFinished) {
+            if (e.key === 'F12' || (e.ctrlKey && (e.key === 'u' || e.key === 'U' || e.key === 'c' || e.key === 'C' || e.key === 'i' || e.key === 'I'))) {
+                e.preventDefault();
+            }
+        }
+    });
+
+    // Підрахунок балів та завершення
+    function finishTest(isForced = false, reason = "") {
+        if (isFinished) return;
+        isFinished = true;
+        isTestActive = false;
+        clearInterval(timerInterval);
+
+        let score = 0;
+        const form = document.getElementById('quiz-form');
+
+        // Питання 1 (1 бал)
+        if (form.q1.value === 'b') score += 1;
+
+        // Питання 2 (1.5 бала: по 0.5 за кожну правильну, штраф за неправильну)
+        const q2Checked = Array.from(form.querySelectorAll('input[name="q2"]:checked')).map(el => el.value);
+        const q2Correct = ['math', 'imitation', 'graphic'];
+        let q2Score = 0;
+        q2Checked.forEach(val => {
+            if (q2Correct.includes(val)) q2Score += 0.5;
+            else q2Score -= 0.5;
+        });
+        score += Math.max(0, q2Score);
+
+        // Питання 3 (1.5 бала: по 0.5 за відповідність)
+        if (form.q3_1.value === 'A') score += 0.5;
+        if (form.q3_2.value === 'B') score += 0.5;
+        if (form.q3_3.value === 'C') score += 0.5;
+
+        // Питання 4 (1 бал)
+        if (form.q4.value === 'b') score += 1;
+
+        // Питання 5 (1 бал)
+        if (form.q5.value === 'a') score += 1;
+
+        // Питання 6 (1 бал: по 0.5 за кожну правильну)
+        const q6Checked = Array.from(form.querySelectorAll('input[name="q6"]:checked')).map(el => el.value);
+        const q6Correct = ['visual', 'elements'];
+        let q6Score = 0;
+        q6Checked.forEach(val => {
+            if (q6Correct.includes(val)) q6Score += 0.5;
+            else q6Score -= 0.5;
+        });
+        score += Math.max(0, q6Score);
+
+        // Питання 7 (1.5 бала: по 0.5 за відповідність)
+        if (form.q7_1.value === 'future') score += 0.5;
+        if (form.q7_2.value === 'payment') score += 0.5;
+        if (form.q7_3.value === 'present') score += 0.5;
+
+        // Питання 8 (1 бал) - 3 роки * 12 місяців = 36
+        if (parseInt(form.q8.value.trim(), 10) === 36) score += 1;
+
+        // Питання 9 (1.5 бала: по 0.5 за правильний крок)
+        if (form.q9_1.value === 'table') score += 0.5;
+        if (form.q9_2.value === 'target') score += 0.5;
+        if (form.q9_3.value === 'constraints') score += 0.5;
+
+        // Питання 10 (1 бал)
+        if (form.q10.value === 'a') score += 1;
+
+        // Округлення до 12-бальної шкали
+        const finalGrade = Math.round(score);
+
+        // Вихід з повноекранного режиму при звичайному завершенні
+        if (document.fullscreenElement) {
+            document.exitFullscreen().catch(() => {});
+        }
+
+        // Відображення результатів
+        document.getElementById('test-screen').classList.remove('active');
+        document.getElementById('result-screen').classList.add('active');
+
+        document.getElementById('res-student').textContent = document.getElementById('student-name').value;
+        document.getElementById('res-class').textContent = document.getElementById('student-class').value;
+        document.getElementById('res-grade').textContent = finalGrade;
+        document.getElementById('res-details').textContent = `Набрано балів: ${score.toFixed(1)} із 12.0 можливих.`;
+
+        const spentSeconds = (15 * 60) - timeLeft;
+        const spentMin = Math.floor(spentSeconds / 60);
+        const spentSec = spentSeconds % 60;
+        document.getElementById('res-time').textContent = `Витрачений час: ${spentMin} хв ${spentSec} сек.`;
+
+        if (isForced && reason) {
+            const alertBox = document.getElementById('termination-message');
+            alertBox.textContent = reason;
+            alertBox.style.display = 'block';
+        }
+    }
+</script>
+
+</body>
+</html>
